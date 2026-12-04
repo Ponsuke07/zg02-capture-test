@@ -5,6 +5,10 @@ Linux kernel fix for its capture stream:
 
 > ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream
 
+The patch and its discussion:
+<https://lore.kernel.org/all/20261204133429.247377-1-yamane07ynct@gmail.com/>
+(the "raw" link on that page gives the patch for `git am`).
+
 It tells you whether the driver you are running reads the ZG02's capture stream
 correctly, and records the result in a short report that you can attach to a reply on the
 mailing list.
@@ -101,10 +105,13 @@ The exit status is 0 when every test passed, 2 when a test did not pass, and 1 o
 
 ## Reporting
 
-When replying to the patch on the mailing list, include the report (`report.txt`) and how
+When replying to the patch on the mailing list ([thread](https://lore.kernel.org/all/20261204133429.247377-1-yamane07ynct@gmail.com/)), include the report (`report.txt`) and how
 you got the fixed driver (kernel version, distribution kernel or self-built module). The
 report contains the kernel release, the module `srcversion` and the measurements; it does
 not contain the host name or other personal data.
+
+If the test passes, you can add a `Tested-by: Your Name <you@example.com>` line to your
+reply; the maintainers may then add it to the commit.
 
 ## License
 
