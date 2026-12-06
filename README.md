@@ -1,13 +1,15 @@
 # zg02-capture-test
 
 A test script for owners of a **Yamaha ZG02** game streaming mixer who want to check the
-Linux kernel fix for its capture stream:
+Linux kernel fix for its capture stream, a series of two patches (v2):
 
-> ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream
+> 1. ALSA: usb-audio: Don't read past the packet with pkt_offset_adj
+> 2. ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream
 
-The patch and its discussion:
-<https://lore.kernel.org/all/20261204133429.247377-1-yamane07ynct@gmail.com/>
-(the "raw" link on that page gives the patch for `git am`).
+The series and its discussion:
+<https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/>
+Apply both patches in order: the "mbox.gz" link of the thread gives them for `git am`, or
+use `b4 am 20261206065652.51981-1-yamane07ynct@gmail.com`.
 
 It tells you whether the driver you are running reads the ZG02's capture stream
 correctly, and records the result in a short report that you can attach to a reply on the
@@ -31,8 +33,8 @@ With the fix the header is skipped, and the capture channels are:
 
 - A Yamaha ZG02 connected through its **PC side** USB port
 - A kernel with the ZG02 quirk entry (commit `e7c66b3e249e`, "ALSA: usb-audio: Add quirk
-  for Yamaha ZG02"); test the fix with a kernel or `snd-usb-audio` module that has the
-  patch applied. You can also run the script without the fix: it then reports the problem.
+  for Yamaha ZG02"); test the fix with a kernel or `snd-usb-audio` module that has both
+  patches applied. You can also run the script without the fix: it then reports the problem.
 - **No `quirk_alias`** for the ZG02 (e.g. in `/etc/modprobe.d/`). The fix matches the real
   USB ID `0499:1516`; with an alias it does not apply. The script checks this.
 - Python 3.8 or later (standard library only), `alsa-utils` (`aplay`, `arecord`)
@@ -105,7 +107,7 @@ The exit status is 0 when every test passed, 2 when a test did not pass, and 1 o
 
 ## Reporting
 
-When replying to the patch on the mailing list ([thread](https://lore.kernel.org/all/20261204133429.247377-1-yamane07ynct@gmail.com/)), include the report (`report.txt`) and how
+When replying to the series on the mailing list ([thread](https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/)), include the report (`report.txt`) and how
 you got the fixed driver (kernel version, distribution kernel or self-built module). The
 report contains the kernel release, the module `srcversion` and the measurements; it does
 not contain the host name or other personal data.
