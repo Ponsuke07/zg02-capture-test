@@ -1,19 +1,21 @@
 # zg02-capture-test
 
 A test script for owners of a **Yamaha ZG02** game streaming mixer who want to check the
-Linux kernel fix for its capture stream, a series of two patches (v2):
+Linux kernel fix for its capture stream. The fix is two commits in the `for-next` branch
+of the sound tree (`git://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git`):
 
-> 1. ALSA: usb-audio: Don't read past the packet with pkt_offset_adj
-> 2. ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream
+| Commit | Subject |
+|---|---|
+| [`23e5653be5fc`](https://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git/commit/?id=23e5653be5fc5e84f5d02a5027c3569a6a9eb633) | ALSA: usb-audio: Don't read past the packet with pkt_offset_adj |
+| [`2249b0383467`](https://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git/commit/?id=2249b0383467be5917771b628dd75d3b9ee08722) | ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream |
 
-The series and its discussion:
-<https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/>
-Apply both patches in order: the "mbox.gz" link of the thread gives them for `git am`, or
-use `b4 am 20261206065652.51981-1-yamane07ynct@gmail.com`.
+To test it before it reaches a released kernel, cherry-pick both commits in this order
+onto your kernel source, or apply the patches from the
+[mailing list thread](https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/)
+with `b4 am 20261206065652.51981-1-yamane07ynct@gmail.com`.
 
 It tells you whether the driver you are running reads the ZG02's capture stream
-correctly, and records the result in a short report that you can attach to a reply on the
-mailing list.
+correctly, and records the result in a short report.
 
 ## The problem in short
 
@@ -34,7 +36,7 @@ With the fix the header is skipped, and the capture channels are:
 - A Yamaha ZG02 connected through its **PC side** USB port
 - A kernel with the ZG02 quirk entry (commit `e7c66b3e249e`, "ALSA: usb-audio: Add quirk
   for Yamaha ZG02"); test the fix with a kernel or `snd-usb-audio` module that has both
-  patches applied. You can also run the script without the fix: it then reports the problem.
+  commits. You can also run the script without the fix: it then reports the problem.
 - **No `quirk_alias`** for the ZG02 (e.g. in `/etc/modprobe.d/`). The fix matches the real
   USB ID `0499:1516`; with an alias it does not apply. The script checks this.
 - Python 3.8 or later (standard library only), `alsa-utils` (`aplay`, `arecord`)
@@ -107,13 +109,12 @@ The exit status is 0 when every test passed, 2 when a test did not pass, and 1 o
 
 ## Reporting
 
-When replying to the series on the mailing list ([thread](https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/)), include the report (`report.txt`) and how
-you got the fixed driver (kernel version, distribution kernel or self-built module). The
-report contains the kernel release, the module `srcversion` and the measurements; it does
-not contain the host name or other personal data.
-
-If the test passes, you can add a `Tested-by: Your Name <you@example.com>` line to your
-reply; the maintainers may then add it to the commit.
+If the test does not pass with the fix, report it to `linux-sound@vger.kernel.org`
+(reply to the [thread](https://lore.kernel.org/all/20261206065652.51981-1-yamane07ynct@gmail.com/)).
+Include the report (`report.txt`) and how you got the fixed driver (kernel version,
+distribution kernel or self-built module). The report contains the kernel release, the
+module `srcversion` and the measurements; it does not contain the host name or other
+personal data.
 
 ## License
 
