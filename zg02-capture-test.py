@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Test the Yamaha ZG02 capture fix ("ALSA: usb-audio: Skip packet header
-in Yamaha ZG02 capture stream") on a real device.
+"""Test the Yamaha ZG02 capture fixes ("ALSA: usb-audio: Skip packet header
+in Yamaha ZG02 capture stream" and "ALSA: usb-audio: Treat UAC2 bmFormats of
+0xffffffff as PCM for Yamaha") on a real device.
 
 The ZG02 (USB ID 0499:1516, PC side port) puts an 8-byte header in front of
 the audio frames in every capture packet. Without the fix, the driver reads
@@ -9,9 +10,13 @@ the header as audio: channels 1-2 (the streaming mix) are distorted at every
 level. With the fix, channels 1-2 carry the microphone and channels 3-4 the
 streaming mix, both clean.
 
+The ZG02 also claims to support every sample format for capture, but sends
+S32_LE only. Without the second fix, the driver offers them all.
+
 What this script does:
   1. Checks the kernel, the ZG02 card and its USB ID (quirk_alias must not
-     be used: the fix matches the real ID 0499:1516).
+     be used: the fix matches the real ID 0499:1516), and which capture
+     formats the driver offers (must be S32_LE only).
   2. Loopback: plays a 1 kHz sine into the ZG02's Game channel, which the
      device mixes into its streaming mix, and records the 4 capture
      channels. It does this twice, starting capture first and starting
@@ -112,6 +117,33 @@ def quirk_alias_settings():
     except OSError:
         return []
     return [e for e in v.split(",") if e and e != "(null)"]
+
+
+def capture_formats(card_number):
+    """Return the capture formats that the driver offers ([] if unknown)."""
+    try:
+        with open(f"/proc/asound/card{card_number}/stream0") as f:
+            text = f.read()
+    except OSError:
+        return []
+    formats = []
+    in_capture = False
+    for line in text.splitlines():
+        if line in ("Playback:", "Capture:"):
+            in_capture = line == "Capture:"
+        elif in_capture and line.strip().startswith("Format:"):
+            formats += [x for x in line.split(":", 1)[1].split() if x not in formats]
+    return formats
+
+
+def formats_verdict(formats):
+    if not formats:
+        return "UNKNOWN", ["Could not read the capture formats from /proc/asound."]
+    if formats == ["S32_LE"]:
+        return "PASS", ["The driver offers S32_LE only."]
+    return "FAIL: WRONG FORMATS", [
+        "The driver offers formats other than S32_LE, which the device does not send "
+        "(behaviour without the fix)."]
 
 
 def module_info():
@@ -448,6 +480,8 @@ def main():
             "real USB ID 0499:1516; remove quirk_alias and reconnect the device.")
         return 1
     log("  quirk_alias: not used")
+    formats = capture_formats(card[0])
+    log(f"  capture formats: {' '.join(formats) or 'unknown'}")
     nodes = [os.path.join("/dev/snd", n) for n in os.listdir("/dev/snd")
              if re.fullmatch(rf"pcmC{card[0]}D\d+[cp]", n)]
     denied = [n for n in nodes if not os.access(n, os.R_OK | os.W_OK)]
@@ -485,8 +519,12 @@ def main():
                     p = "  -" if r["pattern"] is None else f"{r['pattern']:.1f}x"
                     cells.append(f"| {t:>7} ({p:>6})   ")
                 log(f"  {lv:>4}dB " + "".join(cells))
+        fmt_verdict, fnotes = formats_verdict(formats)
         verdict, notes = loopback_verdict(results)
         log()
+        log(f"  Capture formats: {fmt_verdict}")
+        for n in fnotes:
+            log(f"    {n}")
         if retries:
             log(f"  Recordings taken again after an isolated glitch: {retries}")
         log(f"  Loopback: {verdict}")
@@ -518,7 +556,7 @@ def main():
 
     log()
     log(f"Report: {os.path.join(outdir, 'report.txt')}")
-    ok = verdict == "PASS" and mic_verdict in (None, "PASS")
+    ok = fmt_verdict == "PASS" and verdict == "PASS" and mic_verdict in (None, "PASS")
     return 0 if ok else 2
 
 
