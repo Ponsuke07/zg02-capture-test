@@ -11,7 +11,7 @@ mailing list.
 
 | Fix | Patch | Status |
 |---|---|---|
-| Capture formats | ALSA: usb-audio: Treat UAC2 bmFormats of 0xffffffff as PCM for Yamaha | **Under review** on `linux-sound@vger.kernel.org` |
+| Capture formats | ALSA: usb-audio: Treat UAC2 bmFormats of 0xffffffff as PCM for Yamaha | **Under review** on `linux-sound@vger.kernel.org` ([thread](https://lore.kernel.org/all/20261226133603.428122-2-yamane07ynct@gmail.com/)) |
 | Packet header (1/2) | ALSA: usb-audio: Don't read past the packet with pkt_offset_adj | Merged ([`23e5653be5fc`](https://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git/commit/?id=23e5653be5fc5e84f5d02a5027c3569a6a9eb633)), expected in Linux 7.5 |
 | Packet header (2/2) | ALSA: usb-audio: Skip packet header in Yamaha ZG02 capture stream | Merged ([`2249b0383467`](https://git.kernel.org/pub/scm/linux/kernel/git/tiwai/sound.git/commit/?id=2249b0383467be5917771b628dd75d3b9ee08722)), expected in Linux 7.5 |
 
@@ -124,7 +124,9 @@ The exit status is 0 when every test passed, 2 when a test did not pass, and 1 o
 
 ## Reporting
 
-When replying to the patch on the mailing list, include the report (`report.txt`) and how
+When replying to the patch on the mailing list
+([thread](https://lore.kernel.org/all/20261226133603.428122-2-yamane07ynct@gmail.com/)),
+include the report (`report.txt`) and how
 you got the patched driver (kernel version, distribution kernel or self-built module). The
 report contains the kernel release, the module `srcversion` and the measurements; it does
 not contain the host name or other personal data.
